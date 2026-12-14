@@ -34,6 +34,7 @@ if [ "$status_code" -ne 0 ]; then
 fi
 
 backend_state=$(jq -r '.BackendState // empty' <<<"$status_json")
+have_node_key=$(jq -r '.HaveNodeKey // false' <<<"$status_json")
 
 if [[ "$action" == "login" ]]; then
   case "$backend_state" in
@@ -75,7 +76,17 @@ else
     echo "Logged out of Tailscale (previous state: $backend_state)"
     exit 0
     ;;
-  "NeedsLogin" | "Stopped")
+  "NeedsLogin")
+    echo "Tailscale is not logged in (state: $backend_state); skipping logout"
+    exit 0
+    ;;
+  "Stopped")
+    # `tailscale down` sets BackendState to Stopped while retaining the node key.
+    if [[ "$have_node_key" == "true" ]]; then
+      tailscale logout
+      echo "Logged out of Tailscale (previous state: $backend_state)"
+      exit 0
+    fi
     echo "Tailscale is not logged in (state: $backend_state); skipping logout"
     exit 0
     ;;
