@@ -10,9 +10,20 @@ if ! command -v tailscaled >/dev/null 2>&1; then
   exit 0
 fi
 
-if ! systemctl is-active --quiet tailscaled.service; then
-  workshopctl set-health --code="tailscaled-not-running" error "Tailscale daemon not running"
-  exit 0
-fi
+# tailscaled (Type=notify) normally blocks `systemctl enable --now` until ready,
+# but may still be activating/reloading on `workshop start` or service restarts.
+state=$(systemctl is-active tailscaled.service || true)
+case "$state" in
+  active)
+    ;;
+  activating|reloading)
+    workshopctl set-health waiting "Tailscale daemon starting"
+    exit 0
+    ;;
+  *)
+    workshopctl set-health --code="tailscaled-not-running" error "Tailscale daemon not running (state: $state)"
+    exit 0
+    ;;
+esac
 
 workshopctl set-health okay
