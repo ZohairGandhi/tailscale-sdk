@@ -43,4 +43,4 @@ execute: |
 
 debug: |
   workshop info || true
-  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-auth.service || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-login.service || true

@@ -50,8 +50,8 @@ workshop connect dev/tailscale:auth-key dev/system:tailscale-key
 workshop exec dev -- tailscale status
 ```
 
-- **Authentication (`tailscale-auth.timer`):** On `launch`, `start`, `refresh`,
-  or `restore`, `tailscale-auth.timer` checks every 10 seconds and authenticates
+- **Authentication (`tailscale-login.timer`):** On `launch`, `start`, `refresh`,
+  or `restore`, `tailscale-login.timer` checks every 10 seconds and authenticates
   with the connected `auth-key` (if present). Once Tailscale is authenticated
   (via the auth key or manually with `sudo tailscale up`), the timer stops so a
   manual `tailscale logout` stays logged out. Tailnet approval may also be

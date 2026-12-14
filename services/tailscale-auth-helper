@@ -38,8 +38,8 @@ backend_state=$(jq -r '.BackendState // empty' <<<"$status_json")
 if [[ "$action" == "login" ]]; then
   case "$backend_state" in
   "Running" | "Starting")
-    echo "Tailscale is already authenticated (state: $backend_state); stopping tailscale-auth.timer"
-    systemctl stop tailscale-auth.timer
+    echo "Tailscale is already authenticated (state: $backend_state); stopping tailscale-login.timer"
+    systemctl stop tailscale-login.timer
     exit 0
     ;;
   "NeedsLogin")
@@ -47,8 +47,8 @@ if [[ "$action" == "login" ]]; then
 
     if [[ -s "$cred_file" ]]; then
       tailscale up --auth-key="file:${cred_file}" --timeout=30s
-      echo "Tailscale authenticated with auth-key; stopping tailscale-auth.timer"
-      systemctl stop tailscale-auth.timer
+      echo "Tailscale authenticated with auth-key; stopping tailscale-login.timer"
+      systemctl stop tailscale-login.timer
       exit 0
     fi
 

@@ -5,7 +5,7 @@ Description=Retry Tailscale authentication when needed
 OnActiveSec=1s
 OnUnitInactiveSec=10s
 AccuracySec=1s
-Unit=tailscale-auth.service
+Unit=tailscale-login.service
 
 [Install]
 WantedBy=timers.target
