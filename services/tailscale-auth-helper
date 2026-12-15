@@ -10,9 +10,12 @@ login | logout) ;;
   ;;
 esac
 
+refresh_flag="/run/tailscale-refresh"
+
 if [[ "$action" == "logout" ]]; then
-  if [[ -e /run/tailscale-refresh ]]; then
-    rm -f /run/tailscale-refresh
+  # TODO: Test whether an aborted refresh/restore can leave this flag behind and skip a later logout.
+  if [[ -e "$refresh_flag" ]]; then
+    rm -f "$refresh_flag"
     echo "Workshop is refreshing; skipping Tailscale logout"
     exit 0
   fi
