@@ -29,9 +29,7 @@ The system slot identifies the host keyring entry; it does not contain the key.
 ### Prerequisites
 
 Create a [Tailscale auth key](https://tailscale.com/docs/features/access-control/auth-keys)
-(enable **Reusable** if you want workshops to re-authenticate automatically
-after `workshop stop` → `workshop start`) and store it on the host with
-`secret-tool` (`libsecret-tools`):
+and store it on the host with `secret-tool` (`libsecret-tools`):
 
 ```bash
 secret-tool store --label="Tailscale auth key" --collection=default service tailscale account workshop
@@ -39,10 +37,28 @@ secret-tool store --label="Tailscale auth key" --collection=default service tail
 
 Enter the key at the prompt. The attributes must uniquely match this entry.
 
+Recommended auth-key settings:
+
+- **Reusable:** Required if one keyring entry is shared across workshops or
+  for automatic re-authentication after `workshop stop` → `workshop start`.
+- **Ephemeral:** Ensures stale nodes are removed from the tailnet even if a
+  workshop crashes or is killed without running `tailscale-logout.service`.
+- **Tagged with bounded expiry:** Use a dedicated tag (rather than an admin's
+  personal identity) and set a short expiry so tailnet ACLs can scope
+  workshop access.
+
+![Generating a Reusable, Ephemeral, Tagged auth key in the Tailscale admin console](docs/images/tailscale-auth-key.png)
+*Generating an auth key with the recommended Reusable, Ephemeral, and Tag settings in the Tailscale admin console.*
+
+If you are a tailnet **Member** (who cannot mint auth keys) or prefer not to
+expose a reusable key inside the workshop, skip creating/connecting `auth-key`
+and authenticate interactively with `workshop exec dev -- sudo tailscale up`.
+
 ### Connect to the tailnet
 
 From the project directory on the host, launch the workshop and connect the
-secret plug:
+secret plug (or skip `workshop connect` and run `workshop exec dev -- sudo tailscale up`
+to authenticate via browser URL):
 
 ```bash
 workshop launch
@@ -58,9 +74,9 @@ workshop exec dev -- tailscale status
   required depending on your tailnet settings.
 - **Shutdown logout (`tailscale-logout.service`):** When a workshop stops or is
   removed, `tailscale-logout.service` runs `tailscale logout` before the
-  network is torn down (when Tailscale is logged in). Single-use keys or
-  interactive `sudo tailscale up` logins will require re-authenticating on
-  `workshop start`.
+  network is torn down (when Tailscale is logged in or stopped via
+  `tailscale down`). Single-use keys or interactive `sudo tailscale up` logins
+  will require re-authenticating on `workshop start`.
 - **State persistence (`state` mount):** `/var/lib/tailscale` persists across
   `workshop refresh` and `workshop restore`, and the secret connection survives
   refreshes unless its lookup changes.
