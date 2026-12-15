@@ -41,6 +41,12 @@ execute: |
   workshop exec -- systemctl is-active --quiet tailscaled.service
   workshop exec -- bash -lc 'tailscale status --peers=false --json | jq -r .BackendState' | MATCH '^Running$'
 
+  # Verify tailscale-logout.service logs the node out on workshop stop.
+  workshop stop
+  workshop start
+  workshop info | MATCH 'status:\s+ready'
+  workshop exec -- bash -lc 'tailscale status --peers=false --json | jq -r .BackendState' | MATCH '^NeedsLogin$'
+
 debug: |
   workshop info || true
-  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-login.service || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-login.service -u tailscale-logout.service || true
